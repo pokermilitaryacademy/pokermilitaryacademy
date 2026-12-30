@@ -1,0 +1,61 @@
+name: Sayfayi hazirla
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/hazirla.yml']
+permissions:
+  contents: write
+jobs:
+  hazirla:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Resimleri ve yaziyi hazirla
+        run: |
+          set -e
+          pip install -q playwright
+          mkdir -p img
+          cat > /tmp/r.py <<'P'
+          from playwright.sync_api import sync_playwright
+          S='https://pokermilitaryacademy.github.io/'
+          T={'en':'Open the app in English','tr':'Türkçe uygulamayı aç'}
+          with sync_playwright() as p:
+              b=p.chromium.launch(channel='chrome')
+              for d in T:
+                  g=b.new_page(viewport={'width':1040,'height':810},device_scale_factor=1.5)
+                  g.goto(S+d+'/');g.wait_for_timeout(2500);g.screenshot(path=f'img/app-{d}.png')
+                  g=b.new_page(viewport={'width':340,'height':80},device_scale_factor=3)
+                  g.goto(S);g.set_content(f'<link rel=stylesheet href="{S}font/font.css"><style>body{{margin:0;background:transparent}}div{{width:300px;height:56px;border-radius:10px;background:#0f6b47;color:#fff;font:600 21px Barlow,sans-serif;display:flex;align-items:center;justify-content:center}}</style><div>{T[d]}</div>')
+                  g.wait_for_timeout(1500);g.locator('div').screenshot(path=f'img/button-{d}.png',omit_background=True)
+          P
+          python3 /tmp/r.py
+          cat > README.md <<'R'
+          <h1 align="center">Poker Bankroll Tracker<br>Poker Kasa Defteri</h1>
+
+          <p align="center">Free. No sign-up, no ads. Your records stay on your own device.<br>
+          Ücretsiz. Üyelik yok, reklam yok. Kayıtların kendi cihazında kalır.</p>
+
+          <table align="center">
+          <tr>
+          <td align="center" width="50%"><a href="https://pokermilitaryacademy.github.io/en/"><img src="img/button-en.png" width="300" alt="Open the app in English"></a></td>
+          <td align="center" width="50%"><a href="https://pokermilitaryacademy.github.io/tr/"><img src="img/button-tr.png" width="300" alt="Türkçe uygulamayı aç"></a></td>
+          </tr>
+          <tr>
+          <td align="center"><a href="https://pokermilitaryacademy.github.io/en/"><img src="img/app-en.png" alt="Poker Bankroll Tracker"></a></td>
+          <td align="center"><a href="https://pokermilitaryacademy.github.io/tr/"><img src="img/app-tr.png" alt="Poker Kasa Defteri"></a></td>
+          </tr>
+          <tr>
+          <td valign="top"><b>How to install</b><br>1. Press the green button.<br>2. Press "Install the app" at the top. If you don't see it, open your browser menu and choose "Install app" or "Add to Home Screen".<br>3. From then on, open it from its icon.</td>
+          <td valign="top"><b>Nasıl yüklenir</b><br>1. Yeşil düğmeye bas.<br>2. En üstteki "Uygulamayı yükle"ye bas. Görmezsen tarayıcının menüsünü aç, "Uygulamayı yükle" ya da "Ana ekrana ekle"yi seç.<br>3. Sonra hep simgesinden açarsın.</td>
+          </tr>
+          <tr>
+          <td valign="top"><b>Check it first, then install it.</b><br><a href="https://github.com/pokermilitaryacademy/pokermilitaryacademy.github.io">All the files are here.</a></td>
+          <td valign="top"><b>Almadan önce kontrol edin, öyle alın.</b><br><a href="https://github.com/pokermilitaryacademy/pokermilitaryacademy.github.io">Bütün dosyalar burada.</a></td>
+          </tr>
+          </table>
+          R
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Poker Bankroll Tracker" || true
+          git push
